@@ -1,25 +1,39 @@
 package sn.isep.isepcash;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 public class ConnexionBD {
-    private static String url;
-    private static String utilisateur;
-    private static String motDePasse;
-   
+    private String url;
+    private String utilisateur;
+    private String motDePasse;
+
     public ConnexionBD(String url, String utilisateur, String motDePasse) {
         this.url = url;
         this.utilisateur = utilisateur;
         this.motDePasse = motDePasse;
     }
-    static ConnexionBD depuisFichier("db.properties") throws IOException{
 
+    public static ConnexionBD depuisFichier(String ressource) throws IOException {
+        Properties props = new Properties();
+        try (InputStream in = ConnexionBD.class.getClassLoader().getResourceAsStream(ressource)) {
+            if (in == null) {
+                throw new IOException("Fichier de configuration introuvable : " + ressource);
+            }
+            props.load(in);
+        }
+        return new ConnexionBD(
+            props.getProperty("db.url"),
+            props.getProperty("db.utilisateur"),
+            props.getProperty("db.motDePasse")
+        );
     }
 
-    public static Connection ouvrir() throws SQLException {
+    public Connection ouvrir() throws SQLException {
         return DriverManager.getConnection(url, utilisateur, motDePasse);
     }
-
 }
