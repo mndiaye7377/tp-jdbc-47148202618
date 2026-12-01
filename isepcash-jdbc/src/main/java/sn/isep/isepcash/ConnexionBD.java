@@ -28,8 +28,8 @@ public class ConnexionBD {
         }
         return new ConnexionBD(
             props.getProperty("db.url"),
-            props.getProperty("db.utilisateur"),
-            props.getProperty("db.motDePasse")
+            props.getProperty("db.user"),
+            props.getProperty("db.password")
         );
     }
 
